@@ -1,0 +1,14 @@
+{
+  "name": "LC Projetos e Gestão",
+  "short_name": "LC Projetos",
+  "description": "Avisos e situação dos projetos da LC Projetos e Gestão.",
+  "lang": "pt-BR",
+  "display": "standalone",
+  "background_color": "#050c1e",
+  "theme_color": "#050c1e",
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
