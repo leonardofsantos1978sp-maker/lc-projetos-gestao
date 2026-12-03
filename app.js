@@ -148,7 +148,7 @@ async function desenhar() {
       } }, 'Desconectar este celular')));
 }
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { });
 navigator.serviceWorker?.addEventListener('message', e => { if (e.data === 'novo-aviso') desenhar(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) desenhar(); });
 desenhar();

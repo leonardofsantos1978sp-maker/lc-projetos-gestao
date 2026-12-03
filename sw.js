@@ -1,6 +1,6 @@
 'use strict';
 /* LC Projetos e Gestão — service worker: funciona sem internet e recebe os avisos (Web Push, cifrados de ponta a ponta). */
-const VERSAO = 'lc-v2';
+const VERSAO = 'lc-v3';
 const ARQUIVOS = ['./', 'index.html', 'estilo.css', 'app.js', 'manifest.webmanifest', 'fontes/fraunces-latin.woff2',
   'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-maskable-512.png', 'icones/apple-touch-icon.png', 'icones/selo-96.png'];
 
@@ -11,7 +11,9 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request)));
+  // Rede primeiro (sempre a versão mais nova); sem internet, usa a cópia guardada.
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => { const c = r.clone(); caches.open(VERSAO).then(k => k.put(e.request, c)); return r; })
+    .catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
 
 function abrirBanco() {
