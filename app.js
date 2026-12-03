@@ -36,9 +36,31 @@ const instalado = window.matchMedia('(display-mode: standalone)').matches || nav
 const suporta = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
 
 function parametros() {
+  // O QR abre o app com ?par=…; guardamos por 60 min para valer também depois de instalar (o app instalado abre sem o ?par)
   const p = new URLSearchParams(location.search).get('par');
-  if (!p) return null;
-  try { const j = JSON.parse(new TextDecoder().decode(b64u.dec(p))); return j.t && j.k && j.v ? j : null; } catch { return null; }
+  if (p) {
+    try { const j = JSON.parse(new TextDecoder().decode(b64u.dec(p))); if (j.t && j.k && j.v) { guardar('par-pendente', { ...j, ate: Date.now() + 3600e3 }); return j; } } catch { }
+  }
+  const s = ler('par-pendente');
+  return s && s.ate > Date.now() ? s : null;
+}
+
+// Android: o Chrome avisa quando o app pode ser instalado; mostramos o nosso próprio botão "Instalar o app"
+let pedidoInstalar = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; desenhar(); });
+window.addEventListener('appinstalled', () => { pedidoInstalar = null; desenhar(); });
+function cartaoInstalar() {
+  if (instalado || ehIOS) return null;
+  if (pedidoInstalar) {
+    return h('section', { class: 'cartao' }, h('p', { class: 'olho' }, 'Instalar'), h('h2', {}, 'Coloque o app na tela inicial'),
+      h('p', {}, 'Fica com o ícone da LC, abre como um app e recebe os avisos.'),
+      h('div', { class: 'acoes' }, h('button', { class: 'btn', type: 'button', onclick: async () => {
+        const e = pedidoInstalar; pedidoInstalar = null; e.prompt(); await e.userChoice; desenhar();
+      } }, 'Instalar o app')));
+  }
+  return h('section', { class: 'cartao' }, h('p', { class: 'olho' }, 'Instalar'), h('h2', {}, 'Coloque o app na tela inicial'),
+    h('p', {}, 'No Chrome, toque nos três pontinhos ⋮ (canto de cima) e escolha "Instalar app" ou "Adicionar à tela inicial". '
+      + 'Se esta página abriu dentro do leitor da câmera ou de outro app, toque em ⋮ → "Abrir no Chrome" antes.'));
 }
 
 async function conectar(par, botao, msg) {
@@ -58,6 +80,7 @@ async function conectar(par, botao, msg) {
     const r = await fetch('https://ntfy.sh/' + encodeURIComponent(par.t), { method: 'POST', body: b64u.enc(pacote), referrerPolicy: 'no-referrer' });
     if (!r.ok) throw new Error('Não consegui falar com o computador (' + r.status + '). Confira a internet e toque de novo.');
     guardar('conectado', { desde: new Date().toISOString() });
+    try { localStorage.removeItem('par-pendente'); } catch { }
     history.replaceState(null, '', location.pathname);
     desenhar();
   } catch (e) {
@@ -87,7 +110,7 @@ async function desenhar() {
     const msg = h('p', { role: 'status' });
     const botao = h('button', { class: 'btn', type: 'button' }, 'Conectar este celular');
     botao.addEventListener('click', () => conectar(par, botao, msg));
-    tela.append(h('section', { class: 'cartao' }, h('p', { class: 'olho' }, 'Conexão'), h('h2', {}, 'Receber os avisos aqui'),
+    tela.append(cartaoInstalar() || '', h('section', { class: 'cartao' }, h('p', { class: 'olho' }, 'Conexão'), h('h2', {}, 'Receber os avisos aqui'),
       h('p', {}, 'Toque no botão e permita as notificações. O celular passa a receber o resultado de cada backup — e, no futuro, avisos dos outros projetos.'),
       h('div', { class: 'acoes' }, botao), msg));
     return;

@@ -1,9 +1,13 @@
 {
+  "id": "./",
   "name": "LC Projetos e Gestão",
   "short_name": "LC Projetos",
   "description": "Avisos e situação dos projetos da LC Projetos e Gestão.",
   "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#050c1e",
   "theme_color": "#050c1e",
   "icons": [
