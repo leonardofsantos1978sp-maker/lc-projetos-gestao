@@ -52,3 +52,21 @@ p { margin: 0 0 10px; color: var(--suave); }
 .erro-txt { color: var(--erro); }
 .pe { text-align: center; color: var(--fraco); font-size: 11.5px; padding: 0 0 22px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* informe da Central LC */
+.inf-numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 14px; }
+.inf-numeros div { background: rgba(0, 0, 0, .22); border-radius: 14px; padding: 10px; text-align: center; }
+.inf-numeros b { display: block; font: 600 24px/1.1 var(--serifa); font-variant-numeric: tabular-nums; }
+.inf-numeros span { font-size: 11px; color: var(--fraco); text-transform: uppercase; letter-spacing: .08em; }
+.inf-numeros .ruim b { color: var(--erro); } .inf-numeros .bom b { color: var(--ok); }
+.inf-alertas { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+.inf-alertas li { font-size: 13.5px; color: var(--suave); padding: 8px 10px 8px 12px; border-radius: 10px; background: rgba(242, 184, 75, .08); border-left: 3px solid var(--aviso); }
+.inf-alertas li.crit { background: rgba(255, 107, 107, .09); border-left-color: var(--erro); color: var(--texto); }
+.bom-txt { color: var(--ok); }
+.inf-emp { margin-top: 12px; }
+.inf-emp h3 { margin: 0 0 6px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--cor); }
+.inf-proj { padding: 10px 12px; border-radius: 12px; background: rgba(0, 0, 0, .2); border-left: 3px solid var(--cor); margin-bottom: 6px; display: grid; gap: 2px; }
+.inf-linha { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.inf-linha b { font-size: 15px; } .inf-est { font-size: 11.5px; color: var(--ciano); white-space: nowrap; }
+.inf-proj small { color: var(--fraco); font-size: 12.5px; } .inf-proj .inf-prox { color: var(--suave); }
+.inf-app { margin: 12px 0 4px; font-size: 12.5px; color: var(--fraco); }
+.inf-quando { color: var(--fraco); font-size: 12px; }

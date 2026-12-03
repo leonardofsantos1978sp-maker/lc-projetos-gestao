@@ -121,8 +121,11 @@ async function desenhar() {
     return;
   }
   // conectado: situação e histórico
-  const lista = await avisos();
+  const todos = await avisos();
+  const informe = todos.find(a => a.app === 'informe');
+  const lista = todos.filter(a => a.app !== 'informe');
   const ultimoBackup = lista.find(a => a.app === 'backup');
+  tela.append(cartaoInforme(informe));
   const selo = !ultimoBackup ? ['nada', '…'] : ultimoBackup.ok ? ['ok', '✓'] : ['erro', '!'];
   const d = ultimoBackup && ultimoBackup.detalhes || {};
   tela.append(
@@ -146,6 +149,34 @@ async function desenhar() {
         try { localStorage.removeItem('conectado'); } catch { }
         desenhar();
       } }, 'Desconectar este celular')));
+}
+
+/* ---------- informe da Central LC: projetos por empresa, estágio, pendências e alertas ---------- */
+const corValida = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#8fa3c8';
+function cartaoInforme(inf) {
+  if (!inf || !inf.resumo) {
+    return h('section', { class: 'cartao' }, h('p', { class: 'olho' }, 'Informe LC'), h('h2', {}, 'Aguardando o primeiro informe'),
+      h('p', {}, 'A Central LC do computador manda aqui um resumo dos projetos sempre que algo muda (no máximo a cada hora).'));
+  }
+  const r = inf.resumo, g = {};
+  for (const p of r.projetos || []) (g[p.e] ??= []).push(p);
+  const pend = (r.projetos || []).reduce((s, p) => s + (p.p || 0), 0);
+  const app = Object.entries(r.app_claude || {}).sort((a, b) => b[1] - a[1]);
+  return h('section', { class: 'cartao informe' },
+    h('p', { class: 'olho' }, 'Informe LC'),
+    h('div', { class: 'inf-numeros' },
+      h('div', {}, h('b', {}, (r.projetos || []).length), h('span', {}, 'projetos')),
+      h('div', {}, h('b', {}, pend), h('span', {}, 'pendências')),
+      h('div', { class: (r.criticos || []).length ? 'ruim' : 'bom' }, h('b', {}, (r.criticos || []).length), h('span', {}, 'críticos'))),
+    (r.criticos || []).length || (r.avisos || []).length ? h('ul', { class: 'inf-alertas' },
+      (r.criticos || []).map(t => h('li', { class: 'crit' }, t)), (r.avisos || []).map(t => h('li', {}, t))) : h('p', { class: 'bom-txt' }, 'Nenhum alerta.'),
+    Object.entries(g).map(([e, ps]) => h('div', { class: 'inf-emp', style: `--cor:${corValida((r.cores || {})[e])}` }, h('h3', {}, e),
+      ps.map(p => h('div', { class: 'inf-proj' },
+        h('div', { class: 'inf-linha' }, h('b', {}, p.n), h('span', { class: 'inf-est' }, p.s)),
+        h('small', {}, (p.p ? `${p.p} pendência${p.p > 1 ? 's' : ''}` : 'sem pendências') + (p.l === true ? ' · sistema ligado' : p.l === false ? ' · sistema desligado' : '')),
+        p.x ? h('small', { class: 'inf-prox' }, '→ ' + p.x) : null)))),
+    app.length ? h('p', { class: 'inf-app' }, 'No app Claude: ' + app.map(([e, n]) => `${e} ${n}`).join(' · ')) : null,
+    h('small', { class: 'inf-quando' }, 'Atualizado em ' + new Date(r.gerado || inf.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })));
 }
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { });

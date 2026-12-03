@@ -1,6 +1,6 @@
 'use strict';
 /* LC Projetos e Gestão — service worker: funciona sem internet e recebe os avisos (Web Push, cifrados de ponta a ponta). */
-const VERSAO = 'lc-v3';
+const VERSAO = 'lc-v4';
 const ARQUIVOS = ['./', 'index.html', 'estilo.css', 'app.js', 'manifest.webmanifest', 'fontes/fraunces-latin.woff2',
   'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-maskable-512.png', 'icones/apple-touch-icon.png', 'icones/selo-96.png'];
 
